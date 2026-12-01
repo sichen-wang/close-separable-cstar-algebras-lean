@@ -112,8 +112,11 @@ theorem proposition_3_4 {t : ℝ} (ht : t ∈ Set.Icc 0 (1/2)) :
 theorem remark_3_5 :
     (∀ t ∈ Set.Icc (0:ℝ) (1/2), HasCMAP (F t).forget ∧ ¬ IsNuclear (F t)) ∧
     (∀ t ∈ Set.Ioc (0:ℝ) (1/2), dKK (F 0).set (F t).set ≤ 16 * t ∧
-      dKKcb (F 0).set (F t).set ≤ 16 * t ∧ dcbLE (F 0) (F t) ((1 + 8 * t) ^ 2) ∧
-      ¬ IsIso (F 0) (F t)) ∧
+      dKKcb (F 0).set (F t).set ≤ 16 * t ∧
+      (∃ T : (F 0).Elem ≃ₗ[ℂ] (F t).Elem, ActsOnSplit T ∧
+        CBBound (X := (F 0).set) (fun x => (T x).val) (1 + 8 * t) ∧
+        CBBound (X := (F t).set) (fun x => (T.symm x).val) (1 + 8 * t)) ∧
+      dcbLE (F 0) (F t) ((1 + 8 * t) ^ 2) ∧ ¬ IsIso (F 0) (F t)) ∧
     ∀ ε > (0:ℝ), ∃ t ∈ Set.Ioc (0:ℝ) (1/2), ∃ b < 1 + ε, dcbLE (F 0) (F t) b ∧
       ¬ IsIso (F 0) (F t) :=
   F_remark

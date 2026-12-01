@@ -140,12 +140,18 @@ theorem full_remark :
 theorem F_remark :
     (∀ t ∈ Set.Icc (0:ℝ) (1/2), HasCMAP (F t).forget ∧ ¬ IsNuclear (F t)) ∧
     (∀ t ∈ Set.Ioc (0:ℝ) (1/2), dKK (F 0).set (F t).set ≤ 16 * t ∧
-      dKKcb (F 0).set (F t).set ≤ 16 * t ∧ dcbLE (F 0) (F t) ((1 + 8 * t) ^ 2) ∧
-      ¬ IsIso (F 0) (F t)) ∧
+      dKKcb (F 0).set (F t).set ≤ 16 * t ∧
+      (∃ T : (F 0).Elem ≃ₗ[ℂ] (F t).Elem, ActsOnSplit T ∧
+        CBBound (X := (F 0).set) (fun x => (T x).val) (1 + 8 * t) ∧
+        CBBound (X := (F t).set) (fun x => (T.symm x).val) (1 + 8 * t)) ∧
+      dcbLE (F 0) (F t) ((1 + 8 * t) ^ 2) ∧ ¬ IsIso (F 0) (F t)) ∧
     ∀ ε > (0:ℝ), ∃ t ∈ Set.Ioc (0:ℝ) (1/2), ∃ b < 1 + ε, dcbLE (F 0) (F t) b ∧
       ¬ IsIso (F 0) (F t) := by
   have hdist (t : ℝ) (ht : t ∈ Set.Ioc 0 (1/2)) :
       dKK (F 0).set (F t).set ≤ 16 * t ∧ dKKcb (F 0).set (F t).set ≤ 16 * t ∧
+        (∃ T : (F 0).Elem ≃ₗ[ℂ] (F t).Elem, ActsOnSplit T ∧
+          CBBound (X := (F 0).set) (fun x => (T x).val) (1 + 8 * t) ∧
+          CBBound (X := (F t).set) (fun x => (T.symm x).val) (1 + 8 * t)) ∧
         dcbLE (F 0) (F t) ((1 + 8 * t) ^ 2) ∧ ¬ IsIso (F 0) (F t) := by
     have ht' : t ∈ Set.Ioo 0 1 := ⟨ht.1, ht.2.trans_lt (by norm_num)⟩
     have hconst := c_le_four_mul ⟨ht.1.le, ht.2⟩
@@ -154,7 +160,9 @@ theorem F_remark :
     have hc : 0 ≤ c t := (norm_nonneg _).trans (W_conjugates ht').2.2
     have hsq : (1 + 2 * c t) ^ 2 ≤ (1 + 8 * t) ^ 2 :=
       pow_le_pow_left₀ (by linarith) (by linarith) 2
-    refine ⟨(dKK_le_dKKcb _ _).trans hcb', hcb', ?_, hnot⟩
+    obtain ⟨T, hT, -, hnear⟩ := T_bounds ⟨ht.1.le, ht.2⟩
+    refine ⟨(dKK_le_dKKcb _ _).trans hcb', hcb',
+      ⟨T, hT, cb_norm_of_near _ hnear.1, cb_norm_of_near _ hnear.2⟩, ?_, hnot⟩
     intro δ hδ
     obtain ⟨Φ, a, b, ha, hb, hΦ, hΦinv, hab⟩ := hbm δ hδ
     exact ⟨Φ, a, b, ha, hb, hΦ, hΦinv, by linarith only [hab, hsq]⟩
@@ -168,6 +176,6 @@ theorem F_remark :
   have hmem : ∀ᶠ t in nhdsWithin (0 : ℝ) (Set.Ioi 0), t ∈ Set.Ioc (0 : ℝ) (1/2) :=
     Ioc_mem_nhdsGT (by norm_num)
   obtain ⟨t, ht, hlt⟩ := (hmem.and (hlim.eventually_lt_const (by linarith : 1 < 1 + ε))).exists
-  exact ⟨t, ht, _, hlt, (hdist t ht).2.2⟩
+  exact ⟨t, ht, _, hlt, (hdist t ht).2.2.2⟩
 
 end CloseCStarAlgebras
